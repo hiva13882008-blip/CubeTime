@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#080e1b">
+<title>CubeTime — Rubik's Cube Timer</title>
+<style>
+:root{color-scheme:dark;--bg:#080e1b;--panel:#111c2e;--panel2:#17243a;--line:#293a55;--muted:#91a2bc;--text:#f4f7ff;--cyan:#5bd7f2;--green:#63e6a5;--yellow:#f6d875;--red:#ff7c86}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% -20%,#1d3556 0%,#101a2b 43%,var(--bg) 78%);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{overscroll-behavior:none;touch-action:pan-y}
+button,select{font:inherit}
+button{color:var(--text);background:#1b2b44;border:1px solid #344966;border-radius:12px;padding:10px 13px;font-size:13px;font-weight:650;cursor:pointer}
+button:active{transform:scale(.97)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.app{width:min(100%,760px);margin:auto;padding:17px 15px 34px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.logo{width:48px;height:48px;flex:none;filter:drop-shadow(0 5px 12px #0007)}
+.brand h1{font-size:21px;line-height:1;margin:0;font-weight:850;letter-spacing:.2px}
+.brand .sub{font-size:10px;letter-spacing:1.6px;color:var(--muted);margin-top:5px;direction:ltr}
+.top-actions{display:flex;gap:7px;align-items:center}
+.icon-btn{width:42px;height:42px;padding:0;font-size:17px}
+.lang-btn{min-width:48px;height:42px;padding:0 10px;direction:ltr}
+.scramble-card,.timer-card,.stat,.panel{background:linear-gradient(145deg,#17263d,#101a2b);border:1px solid var(--line);box-shadow:0 12px 30px #0002}
+.scramble-card{border-radius:17px;padding:13px 15px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+.eyebrow{font-size:11px;letter-spacing:1px;color:var(--muted);font-weight:750}
+.scramble{font-size:17px;line-height:1.8;text-align:center;direction:ltr;word-spacing:5px;min-height:58px;font-weight:650;color:#eef6ff}
+.small-btn{padding:7px 10px;font-size:11px;border-radius:10px}
+.timer-card{margin-top:13px;padding:13px;border-radius:23px}
+.timer-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:10px;padding:1px 3px 11px}
+.status{display:flex;align-items:center;gap:7px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 11px #63e6a5}
+.timer-zone{position:relative;min-height:255px;border:1px solid #2a3d59;border-radius:18px;background:radial-gradient(ellipse at center,#1a2c46 0%,#0e192a 75%);display:flex;flex-direction:column;justify-content:center;align-items:center;user-select:none;-webkit-user-select:none;touch-action:none;overflow:hidden}
+.timer-zone:after{content:"";position:absolute;inset:9px;border:1px solid #ffffff08;border-radius:13px;pointer-events:none}
+.time{font-size:clamp(62px,16vw,100px);font-weight:850;letter-spacing:-4px;line-height:1.1;font-variant-numeric:tabular-nums;direction:ltr;text-shadow:0 5px 24px #0006}
+.hint{font-size:13px;color:#a8b8cf;margin-top:13px;text-align:center;padding:0 12px}
+.timer-zone.ready{border-color:var(--green);background:radial-gradient(ellipse at center,#173d39,#101c2c)}
+.timer-zone.ready .time{color:var(--green)}
+.timer-zone.running{border-color:var(--cyan);background:radial-gradient(ellipse at center,#17384b,#101b2c)}
+.timer-zone.running .time{color:#f4fbff}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:11px}
+.stat{border-radius:14px;padding:12px 6px;text-align:center}
+.stat small{display:block;color:var(--muted);font-size:10px;margin-bottom:6px}
+.stat strong{display:block;font-size:clamp(15px,4vw,19px);font-variant-numeric:tabular-nums;direction:ltr}
+.panel{border-radius:17px;padding:13px;margin-top:13px}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.section-head h2{font-size:15px;margin:0}
+.muted{color:var(--muted);font-size:11px}
+.records{display:flex;flex-direction:column;gap:7px}
+.record{display:grid;grid-template-columns:35px 1fr auto;align-items:center;gap:8px;direction:ltr;background:#0d1727;border:1px solid #24344c;border-radius:11px;padding:9px 10px}
+.record .index{font-size:11px;color:var(--muted)}
+.record .value{font-size:16px;font-weight:750;font-variant-numeric:tabular-nums}
+.record .controls{display:flex;gap:4px}
+.record button{padding:5px 8px;font-size:10px;border-radius:8px}
+.empty{padding:19px 10px;text-align:center;color:var(--muted);font-size:12px;border:1px dashed #344966;border-radius:11px}
+.footer-note{font-size:10px;line-height:1.8;text-align:center;color:#8294ae;margin:13px 6px 0}
+.toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#20344f;border:1px solid #405b7b;border-radius:12px;padding:10px 14px;font-size:12px;transition:.2s;z-index:5;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(min-width:560px){.app{padding-top:24px}.timer-zone{min-height:295px}.timer-card{padding:17px}.stats{gap:11px}.stat{padding:14px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header class="topbar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 100 100" role="img" aria-label="CubeTime cube logo">
+      <path d="M50 4 94 28 50 53 6 28Z" fill="#f7cf42" stroke="#08111f" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M6 28 50 53V98L6 73Z" fill="#36cf87" stroke="#08111f" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M94 28 50 53V98L94 73Z" fill="#f05b62" stroke="#08111f" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M50 5V51M7 28l42 24M93 28 51 52M7 73l42 24M93 73 51 97" fill="none" stroke="#101827" stroke-width="3"/>
+      <path d="M50 5 50 51M6 28 50 51 94 28" fill="none" stroke="#101827" stroke-width="3"/>
+    </svg>
+    <div><h1>CubeTime</h1><div class="sub">RUBIK'S CUBE TIMER</div></div>
+  </div>
+  <div class="top-actions">
+    <button class="lang-btn" id="langBtn" aria-label="Change language">EN</button>
+    <button class="icon-btn" id="newScramble" aria-label="New scramble" title="New scramble">↻</button>
+  </div>
+</header>
+
+<section class="scramble-card">
+  <div class="card-head"><span class="eyebrow" data-i18n="scramble">SCRAMBLE</span><button class="small-btn" id="copyScramble" data-i18n="copy">کپی</button></div>
+  <div class="scramble" id="scramble">R U R' U' F2 D L2 B' U2 R F' D2</div>
+  <div class="muted" style="text-align:center;margin-top:4px" data-i18n="scrambleInfo">اسکرامبل تمرینی ۳×۳</div>
+</section>
+
+<section class="timer-card">
+  <div class="timer-meta"><span class="status"><i class="dot"></i><span data-i18n="readyStatus">آماده ثبت رکورد</span></span><span data-i18n="gesture">دو انگشت نگه‌دار ← رها کن</span></div>
+  <div class="timer-zone" id="timerZone" aria-label="Timer touch area">
+    <div class="time" id="time">00:00.00</div>
+    <div class="hint" id="hint" data-i18n="holdHint">دو انگشت اشاره را هم‌زمان نگه دار</div>
+  </div>
+</section>
+
+<div class="stats">
+  <div class="stat"><small data-i18n="best">بهترین رکورد</small><strong id="best">—</strong></div>
+  <div class="stat"><small>Ao5</small><strong id="ao5">—</strong></div>
+  <div class="stat"><small>Ao12</small><strong id="ao12">—</strong></div>
+</div>
+
+<section class="panel">
+  <div class="section-head"><h2 data-i18n="session">جلسه حل</h2><div><span class="muted" id="recordCount">۰ رکورد</span> <button class="small-btn" id="clear" data-i18n="clear">پاک‌کردن</button></div></div>
+  <div class="records" id="records"><div class="empty" data-i18n="empty">هنوز رکوردی ثبت نشده؛ اولین حل را شروع کن!</div></div>
+</section>
+<p class="footer-note" data-i18n="footnote">رکوردها روی همین دستگاه ذخیره می‌شوند. توقف: یک ضربه روی تایمر.</p>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const zone=$('timerZone'),timeEl=$('time'),hint=$('hint'),recordsEl=$('records');
+const translations={
+ fa:{scramble:'اسکرامبل',copy:'کپی',scrambleInfo:'اسکرامبل تمرینی ۳×۳',readyStatus:'آماده ثبت رکورد',gesture:'دو انگشت نگه‌دار ← رها کن',holdHint:'دو انگشت اشاره را هم‌زمان نگه دار',best:'بهترین رکورد',session:'جلسه حل',clear:'پاک‌کردن',empty:'هنوز رکوردی ثبت نشده؛ اولین حل را شروع کن!',footnote:'رکوردها روی همین دستگاه ذخیره می‌شوند. توقف: یک ضربه روی تایمر.',holdReady:'آماده‌ای! هر دو انگشت را بردار',release:'هر دو انگشت را رها کن تا زمان‌گیری آغاز شود',tapStop:'برای توقف یک بار ضربه بزن',saved:'رکورد ثبت شد؛ برای تلاش بعدی دو انگشت را نگه دار',count:n=>new Intl.NumberFormat('fa-IR').format(n)+' رکورد',delete:'حذف',plus2:'+2',dnf:'DNF',clearConfirm:'همه رکوردها پاک شوند؟',copied:'اسکرامبل کپی شد',copyFail:'کپی انجام نشد',cleared:'رکوردها پاک شدند',scrambleLabel:'اسکرامبل جدید'},
+ en:{scramble:'SCRAMBLE',copy:'Copy',scrambleInfo:'Practice scramble · 3×3',readyStatus:'Ready to set a new record',gesture:'Hold two fingers → release',holdHint:'Hold two fingers on the timer',best:'Best time',session:'Solve session',clear:'Clear all',empty:'No solves yet. Start your first solve!',footnote:'Solves are saved on this device. Tap the timer once to stop.',holdReady:'Ready! Release both fingers',release:'Release both fingers to start the timer',tapStop:'Tap once to stop',saved:'Solve saved. Hold two fingers for the next one',count:n=>n+' solves',delete:'Del',plus2:'+2',dnf:'DNF',clearConfirm:'Delete all saved solves?',copied:'Scramble copied',copyFail:'Could not copy scramble',cleared:'Solves cleared',scrambleLabel:'New scramble'}
+};
+let lang=localStorage.getItem('cubetime_lang')||'fa';
+let state='idle',active=new Set(),hadTwo=false,readyTimer=null,startAt=0,ticker=null,records=[];
+try{records=JSON.parse(localStorage.getItem('cubetime_records')||'[]');if(!Array.isArray(records))records=[]}catch(_){records=[]}
+const moves=['R','L','U','D','F','B'],suffix=['',"'",'2'];
+const t=k=>translations[lang][k];
+function fmt(ms){let cs=Math.floor(ms/10),s=Math.floor(cs/100),m=Math.floor(s/60);return String(m).padStart(2,'0')+':'+String(s%60).padStart(2,'0')+'.'+String(cs%100).padStart(2,'0')}
+function setHint(key){hint.textContent=t(key)}
+function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),1700)}
+function persist(){try{localStorage.setItem('cubetime_records',JSON.stringify(records))}catch(_){toast('Storage unavailable')}}
+function applyLanguage(){
+ document.documentElement.lang=lang;document.documentElement.dir=lang==='fa'?'rtl':'ltr';
+ document.querySelectorAll('[data-i18n]').forEach(el=>{const key=el.dataset.i18n;el.textContent=t(key)});
+ $('langBtn').textContent=lang==='fa'?'EN':'فا';
+ $('langBtn').setAttribute('aria-label',lang==='fa'?'Switch to English':'تغییر زبان به فارسی');
+ $('newScramble').setAttribute('aria-label',t('scrambleLabel'));
+ if(state==='idle'&&!records.length)setHint('holdHint');
+ render();
+}
+function makeScramble(){
+ let out=[],last='',lastAxis='';
+ const axis={R:'x',L:'x',U:'y',D:'y',F:'z',B:'z'};
+ for(let i=0;i<20;i++){let face;do{face=moves[Math.floor(Math.random()*6)]}while(face===last||axis[face]===lastAxis);last=face;lastAxis=axis[face];out.push(face+suffix[Math.floor(Math.random()*3)])}
+ $('scramble').textContent=out.join(' ');
+}
+function begin(){state='running';startAt=performance.now();zone.classList.remove('ready');zone.classList.add('running');setHint('tapStop');ticker=setInterval(()=>timeEl.textContent=fmt(performance.now()-startAt),10)}
+function stop(){
+ const elapsed=performance.now()-startAt;clearInterval(ticker);ticker=null;timeEl.textContent=fmt(elapsed);
+ state='idle';zone.classList.remove('running','ready');records.unshift({ms:elapsed,penalty:'',dnf:false,at:Date.now()});
+ persist();render();setHint('saved');makeScramble();
+}
+function average(n){
+ if(records.length<n)return '—';
+ let vals=records.slice(0,n).map(r=>r.dnf?null:r.ms+(r.penalty==='+2'?2000:0));
+ if(vals.some(v=>v===null))return 'DNF';
+ vals.sort((a,b)=>a-b);vals=vals.slice(1,-1);
+ return fmt(vals.reduce((a,b)=>a+b,0)/vals.length);
+}
+function render(){
+ recordsEl.innerHTML='';
+ $('recordCount').textContent=t('count')(records.length);
+ if(!records.length){const empty=document.createElement('div');empty.className='empty';empty.textContent=t('empty');recordsEl.append(empty)}
+ records.forEach((r,i)=>{
+  const row=document.createElement('div');row.className='record';
+  const num=document.createElement('span');num.className='index';num.textContent='#'+(i+1);
+  const val=document.createElement('strong');val.className='value';val.textContent=r.dnf?'DNF':fmt(r.ms+(r.penalty==='+2'?2000:0));
+  const controls=document.createElement('div');controls.className='controls';
+  const plus=document.createElement('button');plus.textContent=t('plus2');plus.setAttribute('aria-label','Add or remove 2 second penalty');plus.onclick=()=>{r.penalty=r.penalty==='+2'?'':'+2';persist();render()};
+  const dnf=document.createElement('button');dnf.textContent=t('dnf');dnf.onclick=()=>{r.dnf=!r.dnf;persist();render()};
+  const del=document.createElement('button');del.textContent=t('delete');del.onclick=()=>{records.splice(i,1);persist();render()};
+  controls.append(plus,dnf,del);row.append(num,val,controls);recordsEl.append(row);
+ });
+ const valid=records.filter(r=>!r.dnf).map(r=>r.ms+(r.penalty==='+2'?2000:0));
+ $('best').textContent=valid.length?fmt(Math.min(...valid)):'—';
+ $('ao5').textContent=average(5);$('ao12').textContent=average(12);
+}
+zone.addEventListener('pointerdown',e=>{
+ e.preventDefault();
+ try{zone.setPointerCapture(e.pointerId)}catch(_){}
+ if(state==='running'){if(active.size===0)stop();return}
+ if(state==='idle'){active.add(e.pointerId);if(active.size>=2&&!hadTwo){hadTwo=true;state='arming';zone.classList.add('ready');setHint('holdReady');readyTimer=setTimeout(()=>{if(state==='arming')setHint('release')},450)}}
+});
+zone.addEventListener('pointerup',e=>{
+ if(state==='arming'){active.delete(e.pointerId);if(active.size===0&&hadTwo){clearTimeout(readyTimer);hadTwo=false;begin()}}
+ else active.delete(e.pointerId);
+});
+zone.addEventListener('pointercancel',e=>{
+ active.delete(e.pointerId);
+ if(state==='arming'){clearTimeout(readyTimer);state='idle';hadTwo=false;active.clear();zone.classList.remove('ready');setHint('holdHint')}
+});
+$('newScramble').onclick=makeScramble;
+$('copyScramble').onclick=async()=>{try{await navigator.clipboard.writeText($('scramble').textContent);toast(t('copied'))}catch(_){toast(t('copyFail'))}};
+$('clear').onclick=()=>{if(confirm(t('clearConfirm'))){records=[];persist();render();timeEl.textContent='00:00.00';setHint('holdHint');toast(t('cleared'))}};
+$('langBtn').onclick=()=>{lang=lang==='fa'?'en':'fa';localStorage.setItem('cubetime_lang',lang);applyLanguage()};
+makeScramble();applyLanguage();render();
+</script>
+</body>
+</html>
